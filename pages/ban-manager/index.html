@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>黑名单管理 · 成员黑名单</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="hero">
+        <div class="hero-icon" aria-hidden="true">🚫</div>
+        <div>
+          <h1>成员黑名单管理</h1>
+          <p class="subtitle">禁止指定 QQ 号触发 AI，黑名单成员的全部消息将被拦截。</p>
+        </div>
+      </header>
+
+      <!-- 功能设置 -->
+      <section class="card">
+        <h2>功能设置</h2>
+
+        <label class="row toggle-row">
+          <span class="row-text">
+            <strong>启用拦截</strong>
+            <small>关闭后黑名单整体不生效</small>
+          </span>
+          <input type="checkbox" id="enabled" class="toggle-input" />
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+
+        <label class="row toggle-row">
+          <span class="row-text">
+            <strong>拦截后回复提示</strong>
+            <small>关闭则完全静默拦截，不回复任何消息</small>
+          </span>
+          <input type="checkbox" id="replyOnBlock" class="toggle-input" />
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+
+        <div class="row column">
+          <label for="blockMessage"><strong>拦截提示语</strong></label>
+          <textarea
+            id="blockMessage"
+            rows="2"
+            maxlength="200"
+            placeholder="输入拦截后显示给用户的提示..."
+          ></textarea>
+        </div>
+
+        <div class="actions">
+          <button id="saveConfigBtn" class="btn primary">保存设置</button>
+        </div>
+      </section>
+
+      <!-- 黑名单管理 -->
+      <section class="card">
+        <h2>黑名单（<span id="total" class="badge">0</span>）</h2>
+
+        <div class="add-row">
+          <input
+            id="qqInput"
+            type="text"
+            inputmode="numeric"
+            placeholder="QQ 号，如 123456789"
+            autocomplete="off"
+          />
+          <input
+            id="remarkInput"
+            type="text"
+            placeholder="备注（可选）"
+            autocomplete="off"
+          />
+          <button id="addBtn" class="btn primary">添加</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>QQ 号</th>
+                <th>备注</th>
+                <th>加入时间</th>
+                <th class="col-action">操作</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="actions between">
+          <button id="clearBtn" class="btn danger ghost">清空黑名单</button>
+          <span class="muted small" id="clearHint"></span>
+        </div>
+      </section>
+
+      <footer class="foot muted small">
+        AstrBot 插件 astrbot_plugin_member_blacklist · 数据存储在 data/plugin_data/astrbot_plugin_member_blacklist/
+      </footer>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
