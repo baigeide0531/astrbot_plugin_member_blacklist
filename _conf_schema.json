@@ -1,0 +1,20 @@
+{
+  "enabled": {
+    "description": "启用拦截",
+    "type": "bool",
+    "default": true,
+    "hint": "关闭后，黑名单拦截功能整体失效。"
+  },
+  "reply_on_block": {
+    "description": "拦截后回复提示",
+    "type": "bool",
+    "default": true,
+    "hint": "开启后，被拦截的用户会收到提示消息；关闭则完全静默拦截。"
+  },
+  "block_message": {
+    "description": "拦截提示语",
+    "type": "text",
+    "default": "你已被禁止使用本 AI 功能，如有疑问请联系管理员。",
+    "hint": "黑名单用户被拦截后收到的提示内容。"
+  }
+}
