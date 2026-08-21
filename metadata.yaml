@@ -4,7 +4,7 @@ short_desc: 禁止指定 QQ 号触发 AI，内嵌 WebUI 管理。
 desc: >-
   禁止指定 QQ 号触发 AI（拦截其全部消息），并提供内嵌于 AstrBot 管理面板的
   黑名单管理页面，支持黑名单的添加 / 移除 / 清空，以及自定义拦截提示语。
-version: v1.0.0
+version: v1.1
 author: "桃子"
 repo: ""
 tags:
