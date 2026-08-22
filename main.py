@@ -2,8 +2,9 @@
 AstrBot 插件：成员黑名单
 ====================
 
-禁止指定 QQ 号触发 AI。黑名单成员的所有消息都会被拦截（不会触发 AI，
-也不会被其它插件的 Handler 处理），并可在拦截后向对方发送一条自定义提示。
+禁止指定 QQ 号触发 AI。黑名单成员的普通消息正常放行（不拦截、不提示），
+只有当其触发 AI 时（@机器人、@全体、唤醒词等）才拦截 LLM 请求，
+并向对方发送一条自定义提示。
 
 管理功能通过内嵌于 AstrBot 管理面板的 WebUI 页面提供：
 管理面板 -> 插件页 -> 进入本插件详情 -> 打开 Page “黑名单管理”。
@@ -17,7 +18,9 @@ from datetime import datetime
 from typing import Any
 
 from astrbot.api import logger
-from astrbot.api.event import AstrMessageEvent, filter
+from astrbot.api.event import AstrMessageEvent, MessageChain, filter
+from astrbot.api.message_components import Plain
+from astrbot.api.provider import ProviderRequest
 from astrbot.api.star import Context, Star, StarTools
 from astrbot.api.web import error_response, json_response, request
 
@@ -28,7 +31,7 @@ DATA_FILENAME = "blacklist.json"
 
 
 class MemberBlacklistPlugin(Star):
-    """禁止指定 QQ 号触发 AI，并提供 WebUI 管理页面。"""
+    """仅在黑名单成员触发 AI 时拦截，并提供 WebUI 管理页面。"""
 
     def __init__(self, context: Context, config: dict = None):
         super().__init__(context)
@@ -85,14 +88,14 @@ class MemberBlacklistPlugin(Star):
     # 核心拦截逻辑
     # ------------------------------------------------------------------
 
-    @filter.event_message_type(filter.EventMessageType.ALL, priority=1000)
-    async def on_all_message(self, event: AstrMessageEvent):
-        """拦截黑名单用户的所有消息。
+    @filter.on_llm_request(priority=1000)
+    async def on_llm_request(self, event: AstrMessageEvent, req: ProviderRequest):
+        """仅在黑名单成员触发 AI 时拦截 LLM 请求。
 
-        priority=1000 确保本监听器先于其它插件执行（默认优先级为 0，
-        AstrBot 中 priority 数值越大越先执行）。命中黑名单时：
-        停止事件传播（阻止 AI 请求及其它插件的后续处理），
-        并根据配置向对方回复一条自定义提示。
+        priority=1000 确保先于其它 on_llm_request 处理器执行（AstrBot 中
+        priority 数值越大越先执行）。黑名单成员的普通消息会放行（不进入
+        此回调），只有真正要调用 LLM 的消息才会走到这里。命中黑名单时：
+        停止 LLM 请求，并根据配置向对方发送一条自定义提示。
         """
         if not self.config.get("enabled", True):
             return
@@ -100,11 +103,18 @@ class MemberBlacklistPlugin(Star):
         if not sender_id or sender_id not in self._blacklist:
             return
 
-        # 命中黑名单：先回复提示（若开启），再停止事件传播
+        # 命中黑名单：先发送提示（若开启），再停止 LLM 请求。
+        # on_llm_request 阶段无法 yield 消息，因此用 send_message 主动发送。
         if self.config.get("reply_on_block", True):
             message = str(self.config.get("block_message", "") or "").strip()
             if message:
-                yield event.plain_result(message)
+                try:
+                    await self.context.send_message(
+                        event.unified_msg_origin,
+                        MessageChain([Plain(message)]),
+                    )
+                except Exception as e:  # noqa: BLE001
+                    logger.error(f"[{PLUGIN_NAME}] 发送拦截提示失败: {e}")
         event.stop_event()
 
     # ------------------------------------------------------------------
