@@ -2,9 +2,10 @@ name: astrbot_plugin_member_blacklist
 display_name: 成员黑名单
 short_desc: 禁止指定 QQ 号触发 AI，内嵌 WebUI 管理。
 desc: >-
-  禁止指定 QQ 号触发 AI（拦截其全部消息），并提供内嵌于 AstrBot 管理面板的
-  黑名单管理页面，支持黑名单的添加 / 移除 / 清空，以及自定义拦截提示语。
-version: 1.1.0
+  禁止指定 QQ 号触发 AI。黑名单成员的普通消息正常放行，仅在触发 AI 时
+  （@机器人、@全体、唤醒词等）拦截 LLM 请求并提示。提供内嵌于 AstrBot
+  管理面板的黑名单管理页面，支持添加 / 移除 / 清空，以及自定义拦截提示语。
+version: v1.0.0
 author: "桃子"
 repo: ""
 tags:
